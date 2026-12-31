@@ -24,9 +24,26 @@ The earlier adaptive CLI had three failed round-trip cases. The main historical 
 
 The package contains derived data and an abstract verification fixture, not model weights or complete source logs. After extracting it, run `python repro/check.py` to verify the mathematical fixture (Python 3, standard library). This does not require an LLM or a GPU.
 
-### Compression kit status
+### Experimental CLI kits
 
-A separate Rust kit, TRIA-Weight24 0.1.0, is under review and **not distributed here yet**. Its subsequent report accounts for 25 tensor extracts (not 25 full layers): 201,871,360 B to 134,755,081 B (66.75295%). That is a separate experiment from the paper's 21-matrix figure. The supplied Linux x86-64 binary independently round-tripped all 65,536 bit words plus an odd trailing byte at five tested block sizes. Truncation, extra trailing bytes and invalid magic were rejected. However, the decoder has no checksum: some changed payloads decode successfully, and an oversized block argument can produce an unreadable output. Verification against the original is required; the Windows build was not run and full-model and end-to-end I/O measurements remain unverified. The kit is held back pending corrective tests and release preparation.
+- [TRIA-Weight24 Rust 0.1.0 (source and Linux x86-64 binary)](kits/TRIA-Weight24-Rust-0.1.0-Research.zip)
+- [TRIA TW24 to GGUF Pipe 0.1.0 (source and Linux x86-64 binary)](kits/TRIA-GGUF-Pipe-0.1.0-Research.zip)
+
+These are research/development candidates, not production-tested releases. Use only trusted files and preserve original data. Each archive includes known limitations, its own SHA-256 manifest and Apache 2.0 license; historical code and binaries are unchanged. User-side validation is requested.
+
+The Weight24 subsequent report accounts for 25 tensor extracts (not 25 full layers): 201,871,360 B to 134,755,081 B (66.75295%), separate from the paper's 21 matrices. Linux independent tests round-tripped 65,536 word patterns plus an odd trailing byte at five block sizes. Yet some payload corruption is not detected: use verify against the original. Oversized block values can create unreadable output; use default 6144. The kit handles raw BF16, not safetensors.
+
+Typical process after extracting binaries or building from Rust source:
+
+```sh
+tria-weight24 compress tensor.bf16 tensor.tw24 --block 6144
+tria-weight24 verify tensor.bf16 tensor.tw24
+tria-weight24 decompress tensor.tw24 recovered.bf16
+tria-tw24-to-gguf convert manifest.json output.gguf
+tria-tw24-to-gguf inspect output.gguf
+```
+
+Use distinct output filenames and a trusted working-copy directory. The GGUF pipe writes v3 BF16 type 30, not quantized GGUF. To obtain a runnable LLM, supply the model's full set of tensors, correct GGUF names and dimension order, architecture metadata, tokenizer and chat template; it does not transform or infer these. The manifest names .tw24 source files and metadata explicitly. Example manifests reference absent weights and are not runnable models. Developer report: four representative tensors, 13,117,440 B decoded, 13,117,920 B GGUF, parser and gguf-py bit-exact. Independent synthetic binary test: 2 tensors, 16 bytes, exact output. llama.cpp inference, Windows and whole-model deployment remain untested. Inspect reads header only. The manifest parser allows external paths and does not reliably reject malformed dimensions, duplicate keys/names or inconsistent alignment. No checksum; validate GGUF against original BF16 independently. Both tools use whole-file memory, not streaming. Read each KNOWN-LIMITATIONS.md before testing.
 
 ## 日本語
 
@@ -47,9 +64,28 @@ Gemma 4 E4B系チェックポイントの21行列抽出では、6,144語ブロ�
 
 ZIPを展開後、Python 3標準ライブラリで `python repro/check.py` を実行すると公開可能な抽象数学検算が行えます。第三者の原本モデル重みや完全な生ログは収録していません。
 
-### 圧縮キットについて
+### 実験用圧縮・変換キット
 
-別途Rust版TRIA-Weight24 0.1.0を開発し、**現在は公開前の検査中**です。後続報告は25テンソル抽出（25層全体ではない）を201,871,360 B→134,755,081 B（66.75295%）と算出し、上記論文の21行列とは別の実験です。同梱Linux x86-64実行物では、独立試験で65,536全BF16語＋奇数末尾1 byteを5種のブロック長で完全復元し、不正magic・切断・追記を拒否しました。ただしチェックサムがなく一部の破損を復号時に検出できないこと、過大なブロック引数で復号不能な出力が生成できることも再現されました。原本と照合する検証が必要であり、Windows実行、全モデル及びI/O込み計測は未確認です。修正・回帰試験・配布整備完了までキット本体は収録しません。
+- [TRIA-Weight24 Rust 0.1.0（ソース・Linux x86-64実行物）](kits/TRIA-Weight24-Rust-0.1.0-Research.zip)
+- [TRIA TW24→GGUF Pipe 0.1.0（ソース・Linux x86-64実行物）](kits/TRIA-GGUF-Pipe-0.1.0-Research.zip)
+
+研究開発候補として配布するもので、製品品質を保証しません。利用者側での検証をお願いします。原コード・実行物は未変更で、既知の制限・SHA-256一覧・Apache 2.0ライセンスを同梱しています。信頼済みファイルの作業コピーを利用し原本を保存してください。
+
+Weight24後続報告では25テンソル抽出（25層全体ではない）201,871,360 B→134,755,081 B（66.75295%）。論文21行列とは別です。独立Linux実行で65,536全語＋奇数末尾を5ブロック長で完全復元。一部の破損を復号で検知できないので、原本とverifyが必須です。過大block値で復号不能になり得るため既定6144を使用。入力は生BF16でありsafetensors直接対応ではありません。
+
+展開後、実行物またはRustビルドしたCLIで以下の手順を試せます。
+
+```sh
+tria-weight24 compress tensor.bf16 tensor.tw24 --block 6144
+tria-weight24 verify tensor.bf16 tensor.tw24
+tria-weight24 decompress tensor.tw24 recovered.bf16
+tria-tw24-to-gguf convert manifest.json output.gguf
+tria-tw24-to-gguf inspect output.gguf
+```
+
+GGUF変換はv3 BF16 type30のみ、量子化なし。動作するLLMにはモデル全テンソル、正しいGGUFテンソル名・次元順・固有メタデータ、トークナイザ、チャットテンプレート等を利用者が用意します。パイプがそれらを自動推定・変換するわけではありません。manifestには.tw24のファイル名とメタデータを記述します。見本の参照重みは非同梱で実行可能なモデルではありません。
+
+既往報告は4代表テンソル・復号13,117,440 B・GGUF13,117,920 Bで独立パーサ/gguf-pyのビット一致。独立小規模実行は2テンソル16 Bの完全一致。llama.cpp推論、Windows、全モデル導入は未検証です。inspectはヘッダ確認だけです。manifestのパスは入力フォルダ内に制限されず、次元、重複名・キーやalignment不整合等の拒否も不十分。必ず信頼済み入力・作業コピー・別名出力を利用してください。チェックサムなしのため原BF16との照合が必要です。全ファイルをメモリ展開する方式でストリーミングではありません。各キットのKNOWN-LIMITATIONS.mdを確認の上お試しください。
 
 ## Development and license / 開発・ライセンス
 
