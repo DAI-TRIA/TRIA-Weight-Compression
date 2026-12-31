@@ -1,0 +1,5 @@
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
+820751c60e8c6d254e4c9d39487cc1295586f1613f21c736aa64d87209e2c44d  README.md
+afbe5b5ae7c8b37709ca81b6a239557ac4dac0e9794cbb8fd47142ca59d45331  artifacts/TRIA-BF16-Lossless-Compression-Formal-Preprint-v1.0-Review-Candidate-DAI-TRIA.zip
+ffb126108e95eb7e390ffc2d2edc5ca665718eb10b2bb208641c594d60f69af5  papers/TRIA-BF16-Lossless-Compression-EN.pdf
+057b4c972e1c88aa24e5ec2bf600dda57972b71771a751912c60cbae0213e85c  papers/TRIA-BF16-Lossless-Compression-JA.pdf
