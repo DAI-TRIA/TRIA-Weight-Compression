@@ -5,6 +5,14 @@
 
 This independent research repository is part of the [TRIA project](https://github.com/DAI-TRIA/TRIA-project).
 
+| BF16 study / BF16研究 | Input / 原容量 | Encoded / 記録容量 | Reduction / 削減率 |
+| :-- | --: | --: | --: |
+| 21 matrix extracts / 21行列の抽出データ | 201,850,880 B | 134,741,651 B | **33.25%** |
+
+**Paper / 論文** · [English PDF](papers/TRIA-BF16-Lossless-Compression-EN.pdf) · [日本語 PDF](papers/TRIA-BF16-Lossless-Compression-JA.pdf)  
+**Weight24 & GGUF Pipe** · [Kits and limitations](#experimental-cli-kits) · [実験キットと注意点](#kits-ja)  
+**Related research / 関連研究** · [N6 → 6N → Tetra-4D → 6N-5D](https://github.com/DAI-TRIA/TRIA-6N-Architecture)
+
 ## English
 
 A BF16 weight is stored in 16 bits: one sign bit, eight exponent bits and seven fraction bits. Rather than quantizing weights or removing information, this study stores the sign and fraction unchanged, and encodes frequent exponent values using a small local table. Less frequent values are retained in an escape tail. A second table encodes that tail; any remaining values are stored exactly and in order.
@@ -63,6 +71,8 @@ Gemma 4 E4B系チェックポイントの21行列抽出では、6,144語ブロ�
 - [SHA-256一覧](SHA256SUMS.txt)
 
 ZIPを展開後、Python 3標準ライブラリで `python repro/check.py` を実行すると公開可能な抽象数学検算が行えます。第三者の原本モデル重みや完全な生ログは収録していません。
+
+<a id="kits-ja"></a>
 
 ### 実験用圧縮・変換キット
 
